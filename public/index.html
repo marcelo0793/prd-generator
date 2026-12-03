@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Generador de PRD</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M10 9h8l4 4v10a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/vendor/marked.js" defer></script>
+  <script src="/vendor/purify.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+      </span>
+      Generador de PRD
+    </a>
+    <form method="post" action="/logout">
+      <button type="submit" class="link-button">Cerrar sesión</button>
+    </form>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <h1>Creá tu PRD</h1>
+      <p>Respondé tres preguntas y obtené un documento de requisitos de producto listo para compartir.</p>
+    </section>
+
+    <form id="prd-form" class="card form" novalidate>
+      <fieldset id="fields">
+        <legend class="visually-hidden">Datos de la iniciativa</legend>
+
+        <div class="field">
+          <label class="field-label" for="initiative">
+            <span class="step" aria-hidden="true">1</span>
+            <span>¿En qué estás trabajando?</span>
+            <span class="tag">Obligatorio</span>
+          </label>
+          <p class="hint" id="initiative-hint">El nombre de la iniciativa. Se usa como título del PRD.</p>
+          <input class="input" id="initiative" name="initiative" type="text" required maxlength="300"
+                 autocomplete="off" aria-describedby="initiative-hint"
+                 placeholder="Ej.: Integrar la tarjeta SUBE a Ualá">
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="goal">
+            <span class="step" aria-hidden="true">2</span>
+            <span>¿Qué querés lograr y por qué es importante?</span>
+            <span class="tag">Obligatorio</span>
+          </label>
+          <p class="hint" id="goal-hint">Objetivo, impacto esperado y, si los tenés, metas y plazos.</p>
+          <textarea class="input autogrow" id="goal" name="goal" rows="4" required maxlength="20000"
+                    aria-describedby="goal-hint"
+                    placeholder="Ej.: Simplificar los pagos de transporte público y aumentar un 20 % los usuarios activos mensuales en tres meses."></textarea>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="research">
+            <span class="step" aria-hidden="true">3</span>
+            <span>Investigación y contexto estratégico</span>
+            <span class="tag">Opcional</span>
+          </label>
+          <p class="hint" id="research-hint">Datos, hallazgos o evidencia que respalden la iniciativa.</p>
+          <textarea class="input autogrow" id="research" name="research" rows="4" maxlength="20000"
+                    aria-describedby="research-hint"
+                    placeholder="Ej.: Investigación de mercado, análisis de competidores o resumen de entrevistas."></textarea>
+
+          <label class="dropzone" id="dropzone" for="file-input">
+            <input class="visually-hidden" id="file-input" type="file" multiple
+                   accept=".pdf,.docx,.csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/csv">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            <span class="dropzone-title">
+              <span class="only-mobile">Tocá para <span class="accent">adjuntar archivos</span></span>
+              <span class="only-desktop">Arrastrá archivos o <span class="accent">elegilos</span></span>
+            </span>
+            <span class="dropzone-meta">PDF, DOCX o CSV · hasta 10 MB cada uno · máximo 5</span>
+          </label>
+
+          <ul class="file-list" id="file-list" aria-label="Archivos adjuntos"></ul>
+          <p class="field-error" id="file-error" role="alert" hidden></p>
+        </div>
+      </fieldset>
+    </form>
+
+    <div class="alert" id="error-box" role="alert" hidden>
+      <div class="alert-body">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        <div>
+          <p class="alert-title">No se pudo generar el PRD</p>
+          <p id="error-msg"></p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="retry-btn">Reintentar</button>
+    </div>
+
+    <section class="result" id="result-section" aria-labelledby="result-title" hidden>
+      <div class="result-head">
+        <div>
+          <h2 id="result-title">Tu PRD</h2>
+          <span class="status" id="status" aria-live="polite"><span class="status-dot"></span><span id="status-text">Generando…</span></span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm copy-desktop copy-btn" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span class="copy-label">Copiar PRD</span>
+        </button>
+      </div>
+      <div class="progress" id="progress"></div>
+      <article class="card prd" id="result">
+        <div class="prd-placeholder" aria-hidden="true">
+          <div class="skeleton w-60"></div>
+          <div class="skeleton w-90"></div>
+          <div class="skeleton w-75"></div>
+          <div class="skeleton w-80"></div>
+        </div>
+      </article>
+    </section>
+
+    <p class="footer-note">Revisá el documento antes de compartirlo: los datos marcados como propuesta o supuesto deben validarse.</p>
+
+    <div class="action-bar">
+      <button type="button" class="btn btn-secondary copy-mobile copy-btn" hidden>
+        <span class="copy-label">Copiar PRD</span>
+      </button>
+      <button type="submit" form="prd-form" class="btn btn-primary" id="generate-btn" disabled>
+        <span class="spinner" aria-hidden="true"></span>
+        <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10l-5 3.6L16.5 20 12 16.5 7.5 20 9 13.6 4 10l6.1-1.2z"/></svg>
+        <span id="generate-label">Generar PRD</span>
+      </button>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
