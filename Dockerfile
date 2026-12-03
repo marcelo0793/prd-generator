@@ -13,6 +13,7 @@ RUN npm ci --omit=dev && npm cache clean --force
 # Código de la aplicación
 COPY server.js ./
 COPY src ./src
+COPY prompts ./prompts
 COPY public ./public
 
 # Ejecutar sin privilegios de root

@@ -58,12 +58,22 @@ docker build -t prd-generator .
 docker run --rm -p 3000:3000 --env-file .env prd-generator
 ```
 
+## Editar el prompt
+
+El prompt que genera los PRD está en archivos Markdown dentro de [`prompts/`](prompts/), separado del código:
+
+- [`prompts/sistema.md`](prompts/sistema.md): instrucciones, estructura de las 8 secciones y reglas.
+- [`prompts/ejemplo-prd.md`](prompts/ejemplo-prd.md): PRD de ejemplo que el modelo toma como referencia.
+- [`prompts/usuario.md`](prompts/usuario.md): plantilla con las respuestas del formulario.
+
+Para ver el prompt final armado sin gastar tokens, corré `npm run prompt`. La guía completa está en [`prompts/README.md`](prompts/README.md).
+
 ## Cómo funciona
 
 - **Backend** (`server.js`, `src/`): Express con el SDK oficial `@anthropic-ai/sdk`. La API key nunca llega al navegador.
   - `src/auth.js`: login con cookie firmada (HMAC), 7 días de sesión y bloqueo de 15 minutos después de 5 intentos fallidos.
   - `src/files.js`: valida los adjuntos (hasta 5 archivos, 10 MB por archivo y 20 MB en total). Los PDF se envían tal cual a Claude, que lee también tablas y gráficos. De los DOCX y CSV se extrae el texto.
-  - `src/prompt.js`: estructura del PRD, reglas («Pendiente de definir», marcas de propuesta o supuesto) y ejemplo de referencia.
+  - `src/prompt.js`: carga el prompt desde la carpeta [`prompts/`](prompts/) y arma el pedido.
   - `src/generate.js`: llama a `claude-opus-5-5` en streaming y reenvía el texto al navegador a medida que llega.
 - **Frontend** (`public/`): HTML, CSS y JavaScript sin frameworks. El Markdown se muestra con `marked` y se sanitiza con `DOMPurify`.
 

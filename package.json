@@ -10,7 +10,8 @@
   },
   "scripts": {
     "start": "node server.js",
-    "dev": "node --env-file=.env --watch server.js"
+    "dev": "node --env-file=.env --watch-path=server.js --watch-path=src --watch-path=prompts server.js",
+    "prompt": "node scripts/ver-prompt.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

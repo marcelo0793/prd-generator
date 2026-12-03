@@ -63,7 +63,8 @@ export function createGenerateHandler({ apiKey, effort }) {
         research: readField(req.body, "research", { required: false }),
       };
       const fileBlocks = await filesToContentBlocks(req.files);
-      content = buildUserContent(answers, fileBlocks);
+      const fileNames = (req.files ?? []).map((file) => file.originalname);
+      content = buildUserContent(answers, fileBlocks, fileNames);
     } catch (err) {
       if (err instanceof UserFacingError) {
         return res.status(err.status).json({ error: err.message });
